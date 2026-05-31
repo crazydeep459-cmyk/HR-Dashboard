@@ -1,7 +1,7 @@
 from django.apps import AppConfig
 
 
-class LeadsConfig(AppConfig):
+class ScreeningConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'leads'
-    verbose_name = 'Demo Requests'
+    name = 'screening'
+    verbose_name = 'Screening'

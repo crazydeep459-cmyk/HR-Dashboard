@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}AI Screening — SmartHire{% endblock %}
+{% block page_title %}AI Screening Engine{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12animate-in">
+        <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 16px;">
+            <div class="bg-dark px-4 py-3 text-white d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="fw-bold mb-0">Launch Analysis</h6>
+                    <p class="text-white-50 mb-0" style="font-size: 0.75rem;">Our AI will analyze resumes against your job requirements.</p>
+                </div>
+                <div class="opacity-25">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <form id="formScreen">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-muted text-uppercase tracking-wider">1. Target Role</label>
+                            <select class="form-select bg-light border-0" name="job_id" required id="screenJobId" style="padding: 0.6rem; font-size: 0.9rem; border-radius: 8px;">
+                                <option value="">— Choose a job —</option>
+                                {% for j in jobs %}
+                                <option value="{{ j.id }}">{{ j.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-muted text-uppercase tracking-wider">2. Specific Candidates (Optional)</label>
+                            <div class="select2-modern">
+                                <select class="form-select js-select2" name="candidate_ids" multiple="multiple">
+                                    {% for c in candidates %}
+                                    <option value="{{ c.id }}" data-job="{{ c.job_id|default:'' }}">
+                                        {{ c.name }} — {% if c.job %}{{ c.job.title }}{% else %}Unassigned{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 mb-4">
+                        <div class="form-text d-flex align-items-center" style="font-size: 0.75rem;">
+                            <span class="me-2 text-primary">●</span>
+                            Leave candidate selection empty to screen <strong>everyone</strong> assigned to the job.
+                        </div>
+                    </div>
+
+                    <div id="screenMessage" class="mb-3"></div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" id="btnRun" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" style="border-radius: 8px;">
+                            <span id="btnText">Run AI Screening</span>
+                        </button>
+                        <a href="{% url 'dashboard_results' %}" class="btn btn-light px-4 py-2 fw-bold text-muted border" style="border-radius: 8px;">
+                            View Results
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center animate-in delay-2">
+            <p class="small text-muted d-flex align-items-center justify-content-center" style="font-size: 0.75rem;">
+                <span class="status-indicator bg-success me-2"></span>
+                AI Core: Ready to Process
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Resetting sizing to match standard dashboard scale */
+    .tracking-wider { letter-spacing: 0.04em; font-size: 0.65rem !important; }
+    .status-indicator { width: 7px; height: 7px; border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+    
+    @keyframes pulse {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(1.2); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Select2 Sizing Overrides */
+    .select2-container--default .select2-selection--multiple {
+        background-color: #f8f9fa !important;
+        border: none !important;
+        border-radius: 8px !important;
+        min-height: 42px !important;
+        font-size: 0.85rem !important;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #6366f1 !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 4px !important;
+        padding: 1px 6px !important;
+        margin-top: 6px !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(function() {
+    var $candidateSelect = $('.js-select2');
+    if ($candidateSelect.length) {
+        $candidateSelect.select2({
+            placeholder: 'Search by name/title...',
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#screenJobId').on('change', function() {
+            var jobId = $(this).val();
+            $candidateSelect.val(null);
+            $candidateSelect.find('option').each(function() {
+                var optJob = $(this).data('job') ? String($(this).data('job')) : '';
+                var disable = jobId && optJob && optJob !== jobId;
+                $(this).prop('disabled', disable);
+            });
+            $candidateSelect.trigger('change.select2');
+        }).trigger('change');
+    }
+});
+
+document.getElementById('formScreen').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const msg = document.getElementById('screenMessage');
+    const btn = document.getElementById('btnRun');
+    const btnText = document.getElementById('btnText');
+    const form = e.target;
+
+    btn.disabled = true;
+    btnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+    msg.innerHTML = '';
+
+    const jobId = form.job_id.value;
+    const selected = Array.from(form.candidate_ids.selectedOptions).map(o => parseInt(o.value, 10));
+    const data = { job_id: parseInt(jobId, 10) };
+    if (selected.length) data.candidate_ids = selected;
+
+    try {
+        const r = await fetch('/api/screen/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value },
+            body: JSON.stringify(data),
+            credentials: 'same-origin'
+        });
+        const out = await r.json();
+
+        if (r.ok) {
+            btnText.innerHTML = 'Complete';
+            btn.className = 'btn btn-success px-4 py-2 fw-bold shadow-sm';
+            msg.innerHTML = `
+                <div class="alert alert-success border-0 py-2 rounded-3 animate-in" style="font-size: 0.85rem;">
+                    <strong>Success!</strong> Results are ready. <a href="/results/${jobId}/" class="alert-link">View Leaderboard →</a>
+                </div>`;
+        } else {
+            throw new Error(out.error || 'Engine error.');
+        }
+    } catch (err) {
+        btn.disabled = false;
+        btnText.innerText = 'Run AI Screening';
+        msg.innerHTML = `<div class="alert alert-danger border-0 py-2 rounded-3" style="font-size: 0.85rem;">${err.message}</div>`;
+    }
+});
+</script>
+{% endblock %}

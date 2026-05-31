@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Results — SmartHire{% endblock %}
+{% block page_title %}Leaderboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-in">
+    <div class="d-flex align-items-center">
+        <div class="bg-primary text-white rounded-3 p-2 me-3 shadow-sm">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
+        <h5 class="mb-0 fw-bold text-dark">Ranked Matches</h5>
+    </div>
+    <div class="d-flex align-items-center bg-white rounded-3 shadow-sm px-3 py-1 border">
+        <label class="me-2 text-muted small fw-bold mb-0">ROLE:</label>
+        <select id="jobSelect" class="form-select form-select-sm border-0 bg-transparent fw-bold" style="width: auto; min-width: 180px; focus: none;">
+            <option value="">Select Latest Job</option>
+            {% for j in jobs %}
+            <option value="{{ j.id }}" {% if job and job.id == j.id %}selected{% endif %}>{{ j.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+{% if job %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="row g-3 mb-4 animate-in delay-1">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-indigo text-white p-3 h-100">
+                    <small class="opacity-75 text-uppercase fw-bold tracking-wider" style="font-size: 0.65rem;">Total Screened</small>
+                    <h3 class="mb-0 fw-bold">{{ results|length }}</h3>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm p-3 h-100">
+                    <small class="text-muted text-uppercase fw-bold tracking-wider" style="font-size: 0.65rem;">Top Performer</small>
+                    <div class="d-flex align-items-center mt-1">
+                        <span class="badge bg-success-soft text-success me-2">Rank #1</span>
+                        <h6 class="mb-0 fw-bold text-dark">{{ results.0.candidate.name }}</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm animate-in delay-2">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold text-dark">Full Candidate Ranking</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4 border-0 small text-muted fw-bold">RANK</th>
+                                <th class="border-0 small text-muted fw-bold">CANDIDATE</th>
+                                <th class="border-0 small text-muted fw-bold">MATCH SCORE</th>
+                                <th class="border-0 small text-muted fw-bold pe-4">GAP ANALYSIS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in results %}
+                            <tr>
+                                <td class="ps-4">
+                                    {% if r.rank == 1 %}
+                                        <span class="badge rounded-pill bg-warning text-dark px-3 fw-bold">🥇 #1</span>
+                                    {% elif r.rank == 2 %}
+                                        <span class="badge rounded-pill bg-secondary-soft text-dark px-3 fw-bold">🥈 #2</span>
+                                    {% else %}
+                                        <span class="text-muted ms-2 fw-bold">#{{ r.rank }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark small">{{ r.candidate.name }}</div>
+                                </td>
+                                <td style="width: 200px;">
+                                    {% widthratio r.match_score 1 100 as pct %}
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-3" style="height: 6px; border-radius: 10px;">
+                                            <div class="progress-bar {% if r.match_score > 0.7 %}bg-success{% elif r.match_score > 0.4 %}bg-primary{% else %}bg-secondary{% endif %}" 
+                                                 role="progressbar" style="width: {{ pct }}%"></div>
+                                        </div>
+                                        <span class="small fw-bold">{{ pct }}%</span>
+                                    </div>
+                                    {% if r.match_score == 0 and not r.candidate.resume_text %}
+                                    <small class="text-danger" style="font-size: 0.65rem;">Extraction Error</small>
+                                    {% endif %}
+                                </td>
+                                <td class="pe-4">
+                                    {% with missing=r.get_missing_skills_list %}
+                                    {% if missing %}
+                                        {% for skill in missing|slice:":3" %}
+                                        <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.7rem;">-{{ skill }}</span>
+                                        {% endfor %}
+                                        {% if missing|length > 3 %}<span class="text-muted small">+{{ missing|length|add:"-3" }}</span>{% endif %}
+                                    {% else %}
+                                        <span class="badge bg-success-soft text-success px-2 py-1" style="font-size: 0.7rem;">Full Match</span>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-5 text-muted">No data points available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4 animate-in delay-3">
+            <div class="card-header bg-white border-0 py-3">
+                <h6 class="mb-0 fw-bold">Score Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div style="height: 250px;">
+                    <canvas id="chartScores"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm animate-in delay-3">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold text-dark">Targeted Skill Gaps</h6>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for r in results|slice:":8" %}
+                    {% with missing=r.get_missing_skills_list %}
+                    {% if missing %}
+                    <li class="list-group-item border-0 py-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small fw-bold text-dark">{{ r.candidate.name }}</span>
+                            <span class="badge bg-danger-soft text-danger px-1 rounded">{{ missing|length }} gaps</span>
+                        </div>
+                        <p class="mb-0 text-muted" style="font-size: 0.75rem; line-height: 1.4;">
+                            Missing: {{ missing|join:", " }}
+                        </p>
+                    </li>
+                    {% endif %}
+                    {% endwith %}
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="text-center py-5 animate-in">
+    <div class="mb-4">
+        <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" class="text-muted opacity-25"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <h5 class="text-dark fw-bold">No screening results yet</h5>
+    <p class="text-muted px-4">Choose a job from the filter above or run a new AI screening to generate results.</p>
+    <a href="{% url 'dashboard_screening' %}" class="btn btn-primary px-4 fw-bold shadow-sm">Go to Screening</a>
+</div>
+{% endif %}
+
+<style>
+    .bg-indigo { background-color: #6366f1; }
+    .bg-secondary-soft { background-color: #f1f5f9; }
+    .bg-danger-soft { background-color: #fef2f2; }
+    .bg-success-soft { background-color: #f0fdf4; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .progress-bar { transition: width 1s ease-in-out; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.getElementById('jobSelect').addEventListener('change', function() {
+    const v = this.value;
+    window.location.href = v ? '/results/' + v + '/' : '/results/';
+});
+
+{% if job and results %}
+(function() {
+    const ctx = document.getElementById('chartScores');
+    if (!ctx) return;
+    
+    const labels = [{% for r in results %}'{{ r.candidate.name|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const scores = [{% for r in results %}{% widthratio r.match_score 1 100 %}{% if not forloop.last %}, {% endif %}{% endfor %}];
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: scores,
+                backgroundColor: '#6366f1',
+                borderRadius: 5,
+                barThickness: 12
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { max: 100, grid: { display: false }, ticks: { font: { size: 10 } } },
+                y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            }
+        }
+    });
+})();
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartHire{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            /* Professional SaaS Palette */
+            --sidebar-bg: #0f172a; 
+            --sidebar-text: #f8fafc;
+            --sidebar-text-muted: #94a3b8;
+            --sidebar-active-bg: rgba(99, 102, 241, 0.15);
+            --sidebar-active-text: #818cf8;
+            
+            --main-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --card-border: #edf2f7;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --accent: #6366f1; /* Modern Indigo */
+            --accent-hover: #4f46e5;
+            
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--main-bg);
+            color: var(--text);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideInUp { 
+            from { opacity: 0; transform: translateY(12px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .app-wrap { display: flex; min-height: 100vh; }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-brand a {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-brand span { color: var(--accent); }
+
+        .sidebar-nav { padding: 1rem 0; flex: 1; }
+
+        .nav-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--sidebar-text-muted);
+            padding: 0 2rem 0.75rem;
+            font-weight: 700;
+        }
+
+        .sidebar-nav .nav-link {
+            color: var(--sidebar-text-muted);
+            padding: 0.85rem 1.5rem;
+            margin: 0.2rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            color: var(--sidebar-text);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(4px);
+        }
+
+        .sidebar-nav .nav-link.active {
+            color: var(--sidebar-active-text);
+            background: var(--sidebar-active-bg);
+        }
+
+        .sidebar-nav .nav-link svg { opacity: 0.7; transition: 0.2s; }
+        .sidebar-nav .nav-link.active svg { opacity: 1; color: var(--accent); }
+
+        /* Main Content Area */
+        .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+        /* Topbar */
+        .topbar {
+            height: var(--header-height);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .page-title { font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text); }
+
+        .topbar-actions { display: flex; align-items: center; gap: 1.5rem; }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 12px;
+            border-radius: 50px;
+            background: #fff;
+            border: 1px solid var(--card-border);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            animation: slideInUp 0.4s ease-out;
+        }
+
+        /* Generic Utility Classes for sub-pages */
+        .card {
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            padding: 0.6rem 1.2rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .btn-primary:hover { background-color: var(--accent-hover); border-color: var(--accent-hover); }
+
+        @media (max-width: 991.98px) {
+            .sidebar { width: 80px; }
+            .sidebar-brand span, .nav-label, .sidebar-nav .nav-link span { display: none; }
+            .sidebar-nav .nav-link { justify-content: center; margin: 0.2rem 0.5rem; }
+            .topbar { padding: 0 1rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrap">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="{% url 'dashboard_home' %}">Smart<span>Hire</span></a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-label">Main Menu</div>
+                
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}" href="{% url 'dashboard_home' %}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>Dashboard</span>
+                </a>
+
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_jobs' %}active{% endif %}" href="{% url 'dashboard_jobs' %}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span>Jobs</span>
+                </a>
+
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_candidates' %}active{% endif %}" href="{% url 'dashboard_candidates' %}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>Candidates</span>
+                </a>
+
+                <div class="nav-label mt-4">Automations</div>
+
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_screening' %}active{% endif %}" href="{% url 'dashboard_screening' %}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span>Run Screening</span>
+                </a>
+
+                <a class="nav-link {% if 'results' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'dashboard_results' %}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>Results</span>
+                </a>
+
+                {% if request.user.is_superuser %}
+                <div class="nav-label mt-4">System</div>
+                <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg>
+                    <span>Admin Panel</span>
+                </a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'admin_demo_requests' %}active{% endif %}" href="{% url 'admin_demo_requests' %}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span>Demo Requests</span>
+                </a>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                
+                <div class="topbar-actions">
+                    <a href="{% url 'dashboard_jobs' %}" class="btn btn-sm btn-primary d-none d-md-block">+ New Job</a>
+                    
+                    <div class="user-profile">
+                        <div class="avatar">
+                            {{ request.user.username|slice:":1"|upper }}
+                        </div>
+                        <span class="d-none d-sm-inline fw-semibold text-sm">{{ request.user.username }}</span>
+                        <div class="vr mx-1"></div>
+                        <a href="{% url 'logout' %}" class="text-danger p-1" title="Log out">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

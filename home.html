@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SmartHire AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-5 animate-in">
+    <div>
+        <h1 class="h3 fw-bold mb-1 text-dark">Recruitment Overview</h1>
+        <p class="text-muted mb-0">Manage your pipeline and run AI-powered candidate matching.</p>
+    </div>
+    <div class="text-end d-none d-md-block">
+        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+            <span class="status-indicator bg-success me-2"></span> System Active
+        </span>
+    </div>
+</div>
+
+<div class="row g-4 mb-5 animate-in delay-1">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3" style="border-radius: 16px; background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); color: white;">
+            <small class="text-uppercase fw-bold opacity-75">Active Roles</small>
+            <h2 class="fw-bold mb-0 mt-2">{{ jobs|length }}</h2>
+            <div class="position-absolute bottom-0 end-0 p-3 opacity-25">
+                <svg width="48" height="48" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z"/></svg>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 16px;">
+            <small class="text-muted text-uppercase fw-bold">Total Candidates</small>
+            <h2 class="fw-bold mb-0 mt-2">{{ candidates|length }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 16px;">
+            <small class="text-muted text-uppercase fw-bold">Match Accuracy</small>
+            <h2 class="fw-bold mb-0 mt-2">TF-IDF</h2>
+            <p class="small text-muted mb-0">Engine V3.1 Active</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-4 animate-in delay-2">
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary-soft p-2 rounded-3 me-3">
+                        <svg width="24" height="24" class="text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                    </div>
+                    <h5 class="mb-0 fw-bold">New Job Role</h5>
+                </div>
+                <form id="formJob">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">TITLE</label>
+                        <input type="text" class="form-control bg-light border-0 py-2" name="title" placeholder="e.g. Senior Data Scientist" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">DESCRIPTION</label>
+                        <textarea class="form-control bg-light border-0" name="description" rows="3" placeholder="Key responsibilities..." required></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">REQUIRED SKILLS</label>
+                        <input type="text" class="form-control bg-light border-0" name="required_skills" placeholder="Python, AWS, SQL">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm">Create Position</button>
+                </form>
+                <div id="jobMessage" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8 animate-in delay-3">
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-success-soft p-2 rounded-3 me-3">
+                        <svg width="24" height="24" class="text-success" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    </div>
+                    <h5 class="mb-0 fw-bold">Resume Ingestion</h5>
+                </div>
+                
+                <form id="formResume" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">TARGET JOB</label>
+                            <select class="form-select bg-light border-0 py-2" name="job_id" required>
+                                <option value="">— Select position —</option>
+                                {% for j in jobs %}
+                                <option value="{{ j.id }}">{{ j.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">CANDIDATE NAME</label>
+                            <input type="text" class="form-control bg-light border-0 py-2" name="name" placeholder="John Doe" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">EMAIL ADDRESS</label>
+                            <input type="email" class="form-control bg-light border-0 py-2" name="email" placeholder="john@example.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">RESUME FILE</label>
+                            <input type="file" class="form-control bg-light border-0 py-2" name="resume" accept=".pdf,.docx" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100 fw-bold py-2 mt-4 shadow-sm">Upload & Process Resume</button>
+                </form>
+                <div id="resumeMessage" class="mt-3"></div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm bg-light" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h6 class="fw-bold mb-1">Ready to find your best matches?</h6>
+                        <p class="text-muted small mb-0">Run the AI engine to rank your candidates against the job descriptions.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <a href="{% url 'dashboard_screening' %}" class="btn btn-primary px-4 fw-bold">
+                            Go to AI Screening
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-primary-soft { background-color: rgba(99, 102, 241, 0.1); }
+    .bg-success-soft { background-color: rgba(16, 185, 129, 0.1); }
+    .status-indicator { width: 8px; height: 8px; border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+    
+    @keyframes pulse {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(1.2); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+</style>
+{% endblock %}

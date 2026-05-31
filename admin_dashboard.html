@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SmartHire{% endblock %}
+{% block page_title %}System Overview{% endblock %}
+
+{% block content %}
+{% if messages %}
+<div class="row mb-4">
+    <div class="col-12">
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} border-0 shadow-sm animate-in" role="alert">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3 animate-in delay-1">
+        <div class="stat-card stat-blue h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ users_count }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-icon bg-white bg-opacity-25 p-2 rounded">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-2">
+        <div class="stat-card stat-green h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ jobs_count }}</div>
+                    <div class="stat-label">Active Jobs</div>
+                </div>
+                <div class="stat-icon bg-white bg-opacity-25 p-2 rounded">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-3">
+        <div class="stat-card stat-purple h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ candidates_count }}</div>
+                    <div class="stat-label">Candidates</div>
+                </div>
+                <div class="stat-icon bg-white bg-opacity-25 p-2 rounded">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-4">
+        <div class="stat-card stat-orange h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ screenings_count }}</div>
+                    <div class="stat-label">AI Screenings</div>
+                </div>
+                <div class="stat-icon bg-white bg-opacity-25 p-2 rounded">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 animate-in delay-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">User Access Management</h5>
+                <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addHrModal">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="me-1"><path d="M12 4v16m8-8H4"/></svg>
+                    Add HR User
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">{{ u.username }}</div>
+                                </td>
+                                <td><span class="text-muted small">{{ u.email|default:"—" }}</span></td>
+                                <td>
+                                    {% if u.is_superuser %}<span class="badge bg-danger-soft text-danger px-2 py-1">Admin</span>
+                                    {% elif u.is_staff %}<span class="badge bg-primary-soft text-primary px-2 py-1">HR Manager</span>
+                                    {% else %}<span class="badge bg-secondary-soft text-secondary px-2 py-1">Standard</span>{% endif %}
+                                </td>
+                                <td>
+                                    {% if u.is_active %}
+                                    <span class="badge bg-success-soft text-success rounded-pill px-3">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-light text-muted rounded-pill px-3">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td><small class="text-muted">{{ u.date_joined|date:"M d, Y" }}</small></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-muted text-center py-5">No users found in the system.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 animate-in delay-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold">Recent Jobs</h6>
+                <a href="{% url 'dashboard_jobs' %}" class="btn btn-xs btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for j in recent_jobs %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <div>
+                            <div class="fw-bold small">{{ j.title }}</div>
+                            <small class="text-muted">Posted on {{ j.created_at|date:"M d" }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'dashboard_results_job' j.id %}" class="btn btn-xs btn-light">Results</a>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted text-center py-4">No recent jobs.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 animate-in delay-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold">Latest AI Screenings</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <tbody>
+                            {% for r in recent_results %}
+                            <tr class="align-middle">
+                                <td class="ps-3 py-3">
+                                    <div class="small fw-bold">{{ r.candidate.name }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ r.job.title|truncatechars:20 }}</div>
+                                </td>
+                                <td class="text-end pe-3">
+                                    {% widthratio r.match_score 1 100 as pct %}
+                                    <span class="badge {% if pct|add:0 > 70 %}bg-success-soft text-success{% else %}bg-warning-soft text-warning{% endif %}">
+                                        {{ pct }}% Match
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td class="text-muted text-center py-4">Waiting for first screening...</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addHrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold">Create HR Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'admin_add_hr' %}">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="p-3 bg-light rounded-3 mb-4">
+                        <small class="text-muted">HR users can manage jobs and candidates but do not have access to system administration settings.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Username</label>
+                        <input type="text" class="form-control bg-light border-0" name="username" required placeholder="e.g. sarah_recruiter">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Temp Password</label>
+                        <input type="password" class="form-control bg-light border-0" name="password" required minlength="6">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold">Official Email</label>
+                        <input type="email" class="form-control bg-light border-0" name="email" placeholder="name@company.com">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 p-4">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Discard</button>
+                    <button type="submit" class="btn btn-primary px-4">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

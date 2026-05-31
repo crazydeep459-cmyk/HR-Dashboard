@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHire — The Future of Talent Acquisition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-soft: #eef2ff;
+            --dark: #0f172a;
+            --slate: #475569;
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--dark); line-height: 1.6; }
+        
+        /* Glass Navbar */
+        .navbar {
+            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1.2rem 0;
+        }
+
+        /* Hero Styling */
+        .hero-section {
+            padding: 180px 0 100px;
+            background: radial-gradient(circle at 90% 10%, var(--primary-soft) 0%, transparent 40%);
+        }
+        .hero-title { font-size: 4rem; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+        .text-gradient {
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Feature Cards */
+        .feature-box {
+            padding: 3rem;
+            border-radius: 30px;
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            transition: all 0.4s ease;
+        }
+        .feature-box:hover {
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.1);
+            transform: translateY(-5px);
+        }
+
+        /* Process Steps */
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .btn-main {
+            padding: 16px 35px;
+            border-radius: 14px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+        
+        .contact-card {
+            background: var(--dark);
+            color: white;
+            border-radius: 30px;
+            padding: 4rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-800 fs-4 text-dark" href="#">Smart<span class="text-primary">Hire</span></a>
+            <div class="ms-auto d-flex align-items-center">
+                <a href="#about" class="nav-link me-4 d-none d-md-block fw-600">How it Works</a>
+                <a href="#faq" class="nav-link me-4 d-none d-md-block fw-600">FAQ</a>
+                <a href="{% url 'login' %}" class="btn btn-primary btn-main">Sign In</a>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="container mt-5 pt-5">
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <header class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <span class="badge bg-primary-soft text-primary px-3 py-2 mb-3 fw-bold rounded-pill">NEXT-GEN RECRUITMENT</span>
+                    <h1 class="hero-title mb-4">The AI Engine for <span class="text-gradient">Fast Hiring.</span></h1>
+                    <p class="lead text-slate mb-5 fs-5">Eliminate 90% of manual screening time. SmartHire uses advanced TF-IDF vectorization to rank candidates by merit, not formatting.</p>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-main shadow-lg">Start Screening Now</a>
+                        <a href="#about" class="btn btn-light btn-main border">Explore Tech</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0">
+                    <div class="position-relative">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=2426" class="img-fluid rounded-5 shadow-2xl border-8 border-white" alt="Data Analytics">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="about" class="py-5">
+        <div class="container py-5">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-5">
+                    <h2 class="fw-800 mb-4">How the SmartHire <br>AI Engine Works</h2>
+                    <p class="text-slate mb-4">Our system doesn't just look for words; it calculates the statistical importance of every skill mentioned in a resume compared to your job description.</p>
+                    
+                    
+                    
+                    <div class="mt-5">
+                        <div class="d-flex mb-4">
+                            <div class="step-number me-3">1</div>
+                            <div>
+                                <h6 class="fw-bold">Text Extraction</h6>
+                                <p class="small text-muted">Automatically parses PDF & DOCX files using OCR technology.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex mb-4">
+                            <div class="step-number me-3">2</div>
+                            <div>
+                                <h6 class="fw-bold">Vector Mapping</h6>
+                                <p class="small text-muted">Converts text into mathematical vectors using TF-IDF weights.</p>
+                            </div>
+                        </div>
+                        
+                        
+                        
+                        <div class="d-flex">
+                            <div class="step-number me-3">3</div>
+                            <div>
+                                <h6 class="fw-bold">Cosine Similarity</h6>
+                                <p class="small text-muted">Calculates the "distance" between the job and candidate for a precise % match.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="feature-box">
+                                <h5 class="fw-bold mt-3">Skill Gap Maps</h5>
+                                <p class="text-muted small">Immediately see which required skills the candidate is missing.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-box">
+                                <h5 class="fw-bold mt-3">Ranked Leaderboards</h5>
+                                <p class="text-muted small">Candidates are automatically sorted from #1 to #100 based on fit.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="py-5 bg-light">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-800">Frequently Asked Questions</h2>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="accordion accordion-flush" id="faqContent">
+                        <div class="accordion-item mb-3 rounded-4 border overflow-hidden">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button fw-bold py-4" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                                    Is the AI biased against specific formatting?
+                                </button>
+                            </h2>
+                            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqContent">
+                                <div class="accordion-body text-slate">
+                                    No. Because we use TF-IDF vectorization, the system focuses on the content density and skill relevance rather than fancy layouts or colors.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item mb-3 rounded-4 border overflow-hidden">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed fw-bold py-4" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                                    Can it handle scanned PDFs?
+                                </button>
+                            </h2>
+                            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqContent">
+                                <div class="accordion-body text-slate">
+                                    The system works best with text-based PDFs. If a PDF is an image (scanned), we recommend re-saving it as a text-searchable document for 100% extraction accuracy.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-5">
+        <div class="container py-5">
+            <div class="contact-card">
+                <div class="row align-items-center">
+                    <div class="col-lg-6">
+                        <h2 class="fw-800 mb-4 text-white">Ready to modernize your HR workflow?</h2>
+                        <p class="opacity-75 mb-5">Join forward-thinking companies using SmartHire to find their next superstar.</p>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary p-2 rounded me-3">📧</div>
+                            <span>support@smarthire.ai</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="bg-white p-4 rounded-4 text-dark">
+                            <form method="post" action="{% url 'request_demo' %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Company Name</label>
+                                    <input type="text" name="company_name" class="form-control border-0 bg-light p-3" placeholder="Enter company..." required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Work Email</label>
+                                    <input type="email" name="work_email" class="form-control border-0 bg-light p-3" placeholder="email@company.com" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 p-3 fw-bold">Request Enterprise Demo</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-4 border-top">
+        <div class="container text-center text-muted small">
+            &copy; 2026 SmartHire AI. All rights reserved. Designed for professional recruitment.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

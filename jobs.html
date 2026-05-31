@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Jobs — SmartHire{% endblock %}
+{% block page_title %}Job Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 animate-in">
+    <div>
+        <p class="text-muted mb-0">Define your roles and requirements. Our AI will use these to rank your candidates.</p>
+    </div>
+    <button type="button" class="btn btn-primary d-flex align-items: center; gap: 8px;" data-bs-toggle="modal" data-bs-target="#createJobModal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+        <span>Create New Job</span>
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm animate-in delay-1">
+    <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold">Active Pipelines</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 border-0">Job Title & Requirements</th>
+                        <th class="border-0">Created Date</th>
+                        <th class="text-end pe-4 border-0">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in jobs %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary-soft text-primary p-2 rounded-3 me-3 d-none d-md-block">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ j.title }}</div>
+                                    <div class="text-muted small text-truncate" style="max-width: 400px;">
+                                        {{ j.required_skills|default:"No specific skills listed" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ j.created_at|date:"M d, Y" }}</span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'dashboard_candidates' %}?job_id={{ j.id }}" class="btn btn-sm btn-light border fw-600 px-3 rounded-pill">
+                                    Candidates
+                                </a>
+                                <a href="{% url 'dashboard_results_job' j.id %}" class="btn btn-sm btn-primary-soft text-primary fw-600 px-3 rounded-pill">
+                                    AI Results
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5">
+                            <div class="py-4">
+                                <div class="mb-3 text-muted opacity-25">
+                                    <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+                                </div>
+                                <h6 class="text-muted">No jobs created yet</h6>
+                                <button class="btn btn-sm btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#createJobModal">Add your first job</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createJobModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold">Create Job</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="formJob">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Job Title</label>
+                        <input type="text" class="form-control bg-light border-0" name="title" placeholder="e.g. Senior Product Designer" required style="padding: 0.75rem;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Full Description</label>
+                        <textarea class="form-control bg-light border-0" name="description" rows="4" placeholder="Describe the responsibilities and daily tasks..." required style="padding: 0.75rem;"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Technical Skills</label>
+                        <textarea class="form-control bg-light border-0" name="required_skills" rows="2" placeholder="React, Figma, Node.js, Agile" style="padding: 0.75rem;"></textarea>
+                        <div class="form-text mt-2" style="font-size: 0.7rem;">Separated by commas for better AI parsing.</div>
+                    </div>
+                    <div id="jobMessage" class="small mb-3"></div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" style="border-radius: 12px;">
+                        Create Job 
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('formJob').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const msg = document.getElementById('jobMessage');
+    const form = e.target;
+    const btn = form.querySelector('button[type="submit"]');
+    
+    // Visual feedback
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+
+    const data = {
+        title: form.title.value,
+        description: form.description.value,
+        required_skills: form.required_skills.value || ''
+    };
+
+    try {
+        const r = await fetch('/api/jobs/create/', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json', 
+                'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value 
+            },
+            body: JSON.stringify(data),
+            credentials: 'same-origin'
+        });
+        const out = await r.json();
+        if (r.ok) {
+            msg.innerHTML = '<div class="alert alert-success py-2 border-0">Job created successfully!</div>';
+            form.reset();
+            setTimeout(() => { location.reload(); }, 600);
+        } else {
+            btn.disabled = false;
+            btn.innerText = 'Create Job Pipeline';
+            msg.innerHTML = `<div class="alert alert-danger py-2 border-0">${out.error || 'Something went wrong'}</div>`;
+        }
+    } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'Create Job Pipeline';
+        msg.innerHTML = `<div class="alert alert-danger py-2 border-0">${err.message}</div>`;
+    }
+});
+</script>
+{% endblock %}

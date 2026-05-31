@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Lead Management — SmartHire AI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 animate-in">
+    <div>
+        <h1 class="h3 fw-bold mb-1 text-dark">Demo Requests</h1>
+        <p class="text-muted mb-0">Manage incoming enterprise leads and schedule discovery calls.</p>
+    </div>
+    <div class="text-end">
+        <a href="{% url 'admin_demo_requests_export_csv' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 me-2 text-decoration-none">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="me-1"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export CSV
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4 animate-in delay-1">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 16px;">
+            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">Total Requests</small>
+            <h3 class="fw-800 mb-0 mt-1">{{ demo_requests|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 16px;">
+            <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">Conversion Rate</small>
+            <h3 class="fw-800 mb-0 mt-1 text-primary">12.5%</h3>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm animate-in delay-2" style="border-radius: 20px; overflow: hidden;">
+    <div class="card-header bg-white border-0 py-4 px-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-0 fw-bold">Active Pipeline</h5>
+            </div>
+            <div class="col text-end">
+                <div class="input-group input-group-sm w-auto d-inline-flex">
+                    <input type="text" class="form-control border-light bg-light" placeholder="Search leads...">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4 border-0 text-muted small fw-bold py-3">COMPANY & LEAD</th>
+                    <th class="border-0 text-muted small fw-bold py-3">CONTACT INFO</th>
+                    <th class="border-0 text-muted small fw-bold py-3">SUBMITTED</th>
+                    <th class="border-0 text-muted small fw-bold py-3">STATUS</th>
+                    <th class="pe-4 border-0 text-muted small fw-bold py-3 text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody class="border-top-0">
+                {% for r in demo_requests %}
+                <tr class="hover-row">
+                    <td class="ps-4 py-4">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle me-3">
+                                {{ r.company_name|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark">{{ r.company_name }}</div>
+                                <div class="small text-muted">Enterprise Prospect</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-dark">{{ r.work_email }}</div>
+                        <div class="small text-primary fw-600">Verified Corporate Email</div>
+                    </td>
+                    <td>
+                        <div class="text-dark">{{ r.created_at|date:"M d, Y" }}</div>
+                        <div class="small text-muted">{{ r.created_at|time:"H:i" }}</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-soft-success text-success px-3 py-2 rounded-pill fw-bold" style="font-size: 0.75rem;">
+                            New Lead
+                        </span>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <a href="mailto:{{ r.work_email }}?subject=SmartHire%20Demo%20Request%20-%20{{ r.company_name }}" 
+                           class="btn btn-primary btn-sm px-3 fw-bold rounded-pill">
+                            Schedule Demo
+                        </a>
+                        <button class="btn btn-link text-muted btn-sm p-0 ms-2">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <div class="py-4">
+                            <svg width="64" height="64" class="text-light mb-3" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0l-8 4-8-4"/></svg>
+                            <h6 class="text-muted">No demo requests found in the pipeline.</h6>
+                            <p class="small text-muted mb-0">Once users fill the landing page form, they will appear here.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+    width: 40px;
+    height: 40px;
+    background: #5456c2;
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+}
+    .hover-row:hover {
+        background-color: #f8fafc;
+    }
+    .bg-soft-success {
+        background-color: rgba(16, 185, 129, 0.1);
+    }
+    .fw-600 { font-weight: 600; }
+    .fw-800 { font-weight: 800; }
+</style>
+{% endblock %}

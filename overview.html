@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SmartHire{% endblock %}
+{% block page_title %}Recruitment Overview{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3 animate-in delay-1">
+        <a href="{% url 'dashboard_jobs' %}" class="text-decoration-none">
+            <div class="stat-card stat-green h-100 position-relative overflow-hidden">
+                <div class="stat-value">{{ jobs_count }}</div>
+                <div class="stat-label">Job Descriptions</div>
+                <div class="position-absolute end-0 bottom-0 opacity-25 p-3">
+                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-2">
+        <a href="{% url 'dashboard_candidates' %}" class="text-decoration-none">
+            <div class="stat-card stat-purple h-100 position-relative overflow-hidden">
+                <div class="stat-value">{{ candidates_count }}</div>
+                <div class="stat-label">Total Candidates</div>
+                <div class="position-absolute end-0 bottom-0 opacity-25 p-3">
+                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-3">
+        <a href="{% url 'dashboard_results' %}" class="text-decoration-none">
+            <div class="stat-card stat-blue h-100 position-relative overflow-hidden">
+                <div class="stat-value">{{ screenings_count }}</div>
+                <div class="stat-label">Jobs Screened</div>
+                <div class="position-absolute end-0 bottom-0 opacity-25 p-3">
+                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-4">
+        <a href="{% url 'dashboard_screening' %}" class="text-decoration-none">
+            <div class="stat-card stat-orange h-100 border-2" style=" background: transparent !important;">
+                <div class="stat-value" style="color: var(--orange-dark) !important;">Run</div>
+                <div class="stat-label" style="color: var(--orange-dark) !important;">New AI Screening</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7 animate-in delay-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold text-dark">Recent Job Pipelines</h6>
+                <a href="{% url 'dashboard_jobs' %}" class="btn btn-xs btn-outline-primary">Manage All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <tbody>
+                            {% for j in jobs|slice:":5" %}
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <div class="fw-bold">{{ j.title }}</div>
+                                    <small class="text-muted">{{ j.created_at|date:"M d, Y" }}</small>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'dashboard_results_job' j.id %}" class="btn btn-sm btn-light border fw-600 rounded-pill px-3">
+                                        View Results
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-center py-5 text-muted">
+                                    No active jobs. <a href="{% url 'dashboard_jobs' %}" class="fw-bold">Create your first one.</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 animate-in delay-6">
+        <div class="card border-0 shadow-sm bg-dark text-white overflow-hidden">
+            <div class="card-body p-4 position-relative">
+                <h6 class="fw-bold mb-4">Quick AI Actions</h6>
+                
+                <div class="d-grid gap-3">
+                    <a href="{% url 'dashboard_jobs' %}" class="d-flex align-items-center p-3 rounded-3 bg-white bg-opacity-10 text-white text-decoration-none action-hover">
+                        <div class="bg-primary p-2 rounded-2 me-3">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Define Role</div>
+                            <div class="text-white-50 small" style="font-size: 0.7rem;">Create new job description</div>
+                        </div>
+                    </a>
+
+                    <a href="{% url 'dashboard_candidates' %}" class="d-flex align-items-center p-3 rounded-3 bg-white bg-opacity-10 text-white text-decoration-none action-hover">
+                        <div class="bg-purple p-2 rounded-2 me-3">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Import Resumes</div>
+                            <div class="text-white-50 small" style="font-size: 0.7rem;">Bulk upload candidate profiles</div>
+                        </div>
+                    </a>
+
+                    <a href="{% url 'dashboard_screening' %}" class="d-flex align-items-center p-3 rounded-3 bg-white bg-opacity-10 text-white text-decoration-none action-hover">
+                        <div class="bg-orange p-2 rounded-2 me-3">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Start Screening</div>
+                            <div class="text-white-50 small" style="font-size: 0.7rem;">Run AI matching algorithm</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="position-absolute top-0 end-0 bg-primary opacity-25 blur-3xl" style="width: 150px; height: 150px; border-radius: 50%; margin-top: -75px; margin-right: -75px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .action-hover {
+        transition: all 0.2s ease;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+    .action-hover:hover {
+        background: rgba(255,255,255,0.15) !important;
+        transform: translateX(5px);
+    }
+    .blur-3xl {
+        filter: blur(60px);
+    }
+    .fw-600 { font-weight: 600; }
+    .btn-xs { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+</style>
+{% endblock %}

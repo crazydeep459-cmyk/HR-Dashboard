@@ -1,10 +1,8 @@
 from django.contrib import admin
-from .models import DemoRequest
+from .models import ScreeningResult
 
 
-@admin.register(DemoRequest)
-class DemoRequestAdmin(admin.ModelAdmin):
-    list_display = ('company_name', 'work_email', 'created_at')
-    search_fields = ('company_name', 'work_email')
-    list_filter = ('created_at',)
-    readonly_fields = ('created_at',)
+@admin.register(ScreeningResult)
+class ScreeningResultAdmin(admin.ModelAdmin):
+    list_display = ('candidate', 'job', 'match_score', 'rank', 'created_at')
+    list_filter = ('job',)
